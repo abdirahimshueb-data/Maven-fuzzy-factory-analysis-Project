@@ -1,0 +1,53 @@
+// =====================================================================
+// DAX for the Week 2 Power BI dashboard.  Create in Modeling > New table / New column / New measure.
+// =====================================================================
+
+// ---------- Calculated TABLES ----------
+dim_date =
+ADDCOLUMNS (
+    CALENDAR ( DATE ( 2012, 3, 1 ), DATE ( 2015, 4, 30 ) ),
+    "Year", YEAR ( [Date] ),
+    "Month Number", MONTH ( [Date] ),
+    "Month", FORMAT ( [Date], "MMM" ),
+    "Year-Month", FORMAT ( [Date], "YYYY-MM" )
+)
+// Then: select Month column > Column tools > Sort by column > Month Number.
+
+dim_device = DISTINCT ( SELECTCOLUMNS ( website_sessions, "device_type", website_sessions[device_type] ) )
+dim_traffic_source = DISTINCT ( SELECTCOLUMNS ( website_sessions, "traffic_source", website_sessions[traffic_source] ) )
+
+// ---------- Calculated COLUMNS on orders_mav (so orders can be sliced by device / source) ----------
+// orders_mav[device_type]
+device_type = LOOKUPVALUE ( website_sessions[device_type], website_sessions[website_session_id], orders_mav[website_session_id] )
+// orders_mav[traffic_source]
+traffic_source = LOOKUPVALUE ( website_sessions[traffic_source], website_sessions[website_session_id], orders_mav[website_session_id] )
+
+// ---------- MEASURES (create them in a table called _Measures: Home > Enter data > empty table) ----------
+Total Orders       = DISTINCTCOUNT ( order_items[order_id] )                          // = 32,313
+Total Revenue      = SUM ( order_items[price_usd] )                                   // = $1,938,509.75 (equals SUM of orders_mav[price_usd])
+Total Refunds      = SUM ( order_item_refunds[refund_amount_usd] )                    // = $85,338.69
+Refund Count       = COUNTROWS ( order_item_refunds )                                 // = 1,731
+Average Order Value = DIVIDE ( [Total Revenue], [Total Orders] )                      // = $59.99
+Website Sessions   = COUNTROWS ( website_sessions )                                   // = 472,871
+Conversion Rate    = DIVIDE ( SUM ( website_sessions[is_converted] ), [Website Sessions] )   // = 6.83%
+Net Revenue        = [Total Revenue] - [Total Refunds]                                // = $1,853,171.06
+Gross Profit       = SUM ( order_items[price_usd] ) - SUM ( order_items[cogs_usd] )
+Gross Margin %     = DIVIDE ( [Gross Profit], [Total Revenue] )
+Units Sold         = COUNTROWS ( order_items )
+Items Refunded     = CALCULATE ( COUNTROWS ( order_items ), order_items[is_refunded] = 1 )
+Refund Rate %      = DIVIDE ( [Items Refunded], [Units Sold] )
+Revenue % of Total = DIVIDE ( [Total Revenue], CALCULATE ( [Total Revenue], ALL ( order_items ) ) )
+Sessions % of Total = DIVIDE ( [Website Sessions], CALCULATE ( [Website Sessions], ALL ( website_sessions ) ) )
+Revenue per Session = DIVIDE ( [Total Revenue], [Website Sessions] )
+
+// Refunds plotted by the month the refund was ISSUED (uses the inactive dim_date -> order_item_refunds relationship)
+Refund Value by Refund Month =
+CALCULATE ( [Total Refunds], USERELATIONSHIP ( dim_date[Date], order_item_refunds[refund_date] ) )
+
+// Highest / lowest revenue month cards (full months only, excludes Mar 2012 and Mar 2015)
+Best Month =
+VAR t = FILTER ( SUMMARIZE ( dim_date, dim_date[Year-Month], "r", [Total Revenue] ), dim_date[Year-Month] <> "2012-03" && dim_date[Year-Month] <> "2015-03" && [r] > 0 )
+RETURN MAXX ( TOPN ( 1, t, [r], DESC ), dim_date[Year-Month] )
+Worst Month =
+VAR t = FILTER ( SUMMARIZE ( dim_date, dim_date[Year-Month], "r", [Total Revenue] ), dim_date[Year-Month] <> "2012-03" && dim_date[Year-Month] <> "2015-03" && [r] > 0 )
+RETURN MAXX ( TOPN ( 1, t, [r], ASC ), dim_date[Year-Month] )

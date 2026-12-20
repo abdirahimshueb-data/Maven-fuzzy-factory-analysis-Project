@@ -1,0 +1,61 @@
+// Power BI Desktop > Home > Get data > Text/CSV is enough (types are auto-detected from the cleaned files).
+// If you prefer Power Query code: Home > Transform data > New Source > Blank Query > Advanced Editor, paste ONE block per table,
+// and change the folder path. Rename each query to the table name shown in the comment.
+
+// ---- Query name: website_sessions
+let
+    Source   = Csv.Document(File.Contents("C:\Week2\data\cleaned\website_sessions.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+    Typed    = Table.TransformColumnTypes(Promoted, {
+        {"website_session_id", Int64.Type}, {"created_at", type datetime}, {"user_id", Int64.Type},
+        {"is_repeat_session", Int64.Type}, {"utm_source", type text}, {"utm_campaign", type text},
+        {"utm_content", type text}, {"device_type", type text}, {"http_referer", type text},
+        {"traffic_source", type text}, {"session_type", type text}, {"is_converted", Int64.Type}}),
+    AddDate  = Table.AddColumn(Typed, "session_date", each DateTime.Date([created_at]), type date)
+in
+    AddDate
+
+// ---- Query name: orders_mav
+let
+    Source   = Csv.Document(File.Contents("C:\Week2\data\cleaned\orders_mav.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+    Typed    = Table.TransformColumnTypes(Promoted, {
+        {"order_id", Int64.Type}, {"created_at", type datetime}, {"website_session_id", Int64.Type}, {"user_id", Int64.Type},
+        {"primary_product_id", Int64.Type}, {"items_purchased", Int64.Type}, {"price_usd", type number}, {"cogs_usd", type number},
+        {"refund_amount_usd", type number}, {"is_refunded", Int64.Type}, {"net_revenue_usd", type number},
+        {"margin_usd", type number}, {"primary_product_name", type text}}),
+    AddDate  = Table.AddColumn(Typed, "order_date", each DateTime.Date([created_at]), type date)
+in
+    AddDate
+
+// ---- Query name: order_items
+let
+    Source   = Csv.Document(File.Contents("C:\Week2\data\cleaned\order_items.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+    Typed    = Table.TransformColumnTypes(Promoted, {
+        {"order_item_id", Int64.Type}, {"created_at", type datetime}, {"order_id", Int64.Type}, {"product_id", Int64.Type},
+        {"is_primary_item", Int64.Type}, {"price_usd", type number}, {"cogs_usd", type number}, {"product_name", type text},
+        {"refund_amount_usd", type number}, {"is_refunded", Int64.Type}, {"item_type", type text}, {"margin_usd", type number}})
+in
+    Typed
+
+// ---- Query name: order_item_refunds
+let
+    Source   = Csv.Document(File.Contents("C:\Week2\data\cleaned\order_item_refunds.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+    Typed    = Table.TransformColumnTypes(Promoted, {
+        {"order_item_refund_id", Int64.Type}, {"created_at", type datetime}, {"order_item_id", Int64.Type}, {"order_id", Int64.Type},
+        {"refund_amount_usd", type number}, {"product_id", Int64.Type}, {"product_name", type text}}),
+    AddDate  = Table.AddColumn(Typed, "refund_date", each DateTime.Date([created_at]), type date)
+in
+    AddDate
+
+// ---- Query name: products
+let
+    Source   = Csv.Document(File.Contents("C:\Week2\data\cleaned\products.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+    Typed    = Table.TransformColumnTypes(Promoted, {{"product_id", Int64.Type}, {"created_at", type datetime}, {"product_name", type text}})
+in
+    Typed
+
+// website_pageviews is optional for the required visuals (file is truncated, see docs/data_quality_log.md). Skip it to keep the .pbix small.

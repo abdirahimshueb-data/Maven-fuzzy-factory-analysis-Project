@@ -1,0 +1,4 @@
+rank_type,yr,mth,orders,revenue
+HIGHEST,2014,12,2314,144823.02
+LOWEST (incl. partial months),2012,3,60,2999.4
+LOWEST (full months only),2012,4,99,4949.01

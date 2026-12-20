@@ -1,0 +1,9 @@
+traffic_source,utm_campaign,sessions,orders,conversion_rate_pct
+gsearch,nonbrand,282706,18822.0,6.66
+bsearch,nonbrand,54909,3818.0,6.95
+organic_search,none,43411,3262.0,7.51
+direct,none,39917,2856.0,7.15
+gsearch,brand,33329,2511.0,7.53
+bsearch,brand,7914,701.0,8.86
+socialbook,desktop_targeted,5590,288.0,5.15
+socialbook,pilot,5095,55.0,1.08

@@ -1,0 +1,3 @@
+order_type,orders,aov,avg_refund
+Single-item order,24601,50.82,2.37
+Multi-item order,7712,89.25,3.51

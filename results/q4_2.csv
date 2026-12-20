@@ -1,0 +1,9 @@
+product_name,item_type,items_sold,revenue,margin_pct
+The Original Mr. Fuzzy,Primary item,23861,1192811.39,61.0
+The Forever Love Bear,Primary item,4803,288131.97,62.5
+The Birthday Sugar Panda,Primary item,3068,141097.32,68.5
+The Hudson River Mini bear,Cross-sell item,4437,133065.63,68.4
+The Birthday Sugar Panda,Cross-sell item,1917,88162.83,68.5
+The Forever Love Bear,Cross-sell item,993,59570.07,62.5
+The Original Mr. Fuzzy,Cross-sell item,365,18246.35,61.0
+The Hudson River Mini bear,Primary item,581,17424.19,68.4
